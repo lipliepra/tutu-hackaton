@@ -24,7 +24,15 @@ export const TravelIntro: FC = () => (
             pattern={TextPatterns.H1}
             tagName={TextTags.Heading1}
         >
-            Путешествуйте выгодно
+            Куда поедем за впечатлениями?
+        </Typography>
+
+        <Typography
+            className={styles.description}
+            pattern={TextPatterns.Inherit}
+            tagName={TextTags.Paragraph}
+        >
+            Подберём событие, дорогу туда и обратно и посчитаем стоимость поездки
         </Typography>
 
         <div className={styles.facts}>

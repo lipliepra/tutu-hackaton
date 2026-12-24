@@ -54,7 +54,9 @@ export const EventIntro: FC = () => {
                     <Typography {...PARAGRAPH_TEXT_PROPS}>
                         <Calendar aria-hidden='true' />
 
-                        {`${dateFormat.format(parseISO(event.date))}, ${event.time}`}
+                        {`${dateFormat.format(parseISO(event.date))}, ${event.time}${event.endTime
+                            ? `–${event.endTime}`
+                            : ''}`}
                     </Typography>
 
                     <Typography {...PARAGRAPH_TEXT_PROPS}>

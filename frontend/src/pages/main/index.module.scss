@@ -49,7 +49,17 @@
     letter-spacing: -.01em;
 }
 
+.description {
+    font-size: clamp(16px, 1.6vw, 20px);
+    line-height: 1.4;
+    margin-bottom: 16px;
+    max-width: 76%;
+
+    @media (max-width: 767px) { max-width: 100%; }
+}
+
 .intro h1 {
+    @media (min-width: 768px) { max-width: 76%; }
     color: inherit;
     font-size: 38px;
     line-height: 46px;
@@ -234,6 +244,14 @@
 .title,
 .details {
     margin-inline: 12px;
+}
+
+.includes {
+    display: block;
+    margin: 4px 14px 0;
+    color: #565971;
+    font-size: 13px;
+    line-height: 1.4;
 }
 
 .ticket {

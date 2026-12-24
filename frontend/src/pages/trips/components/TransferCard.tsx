@@ -16,6 +16,7 @@ import {
 import { usePrefetchRoute } from '../../../common/hooks/usePrefetchRoute';
 import {
     formatDateTime,
+    formatDecisionDeadline,
     formatPassengerCount,
     formatPrice,
 } from '../../../common/utils/formatTravel';
@@ -30,6 +31,7 @@ export const TransferCard: FC<ITransferCardProps> = ({ request }) => {
         people,
         status,
         price,
+        decisionBy,
     } = request;
 
     const prefetchHandlers = usePrefetchRoute(ROUTING_URLS.URL_EVENT);
@@ -74,6 +76,12 @@ export const TransferCard: FC<ITransferCardProps> = ({ request }) => {
                 data-status={status}
             >
                 <Typography {...INLINE_TEXT_PROPS}>{TRANSFER_STATUS[status]}</Typography>
+
+                {status === 'collecting' && (
+                    <Typography {...PARAGRAPH_TEXT_PROPS}>
+                        {formatDecisionDeadline(decisionBy)}
+                    </Typography>
+                )}
 
                 {price !== null && (
                     <Typography {...PARAGRAPH_TEXT_PROPS}>

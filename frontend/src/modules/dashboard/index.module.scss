@@ -156,7 +156,73 @@
     &:focus-within { box-shadow: inset 0 0 0 2px #36156f; }
 }
 
-.plan { grid-column: span 2; }
+.trip {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, .7fr);
+    align-items: center;
+
+    .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .conditions .fields {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .plan {
+        min-height: 57px;
+        border-radius: 13px;
+    }
+
+    &.search .ticketSwitch {
+        min-height: 44px;
+        margin-top: 0;
+        justify-self: end;
+        color: inherit;
+    }
+
+    @media (min-width: 900px) {
+        .conditions {
+            display: contents;
+
+            > button { grid-column: 1; justify-self: start; }
+            > span { grid-column: 1 / -1; grid-row: 3; }
+            .fields { grid-column: 1; grid-row: 2; }
+        }
+
+        .ticketSwitch { grid-column: 2; grid-row: 2; }
+    }
+
+    @media (max-width: 899px) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        .conditions .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .conditions .field:last-child { grid-column: 1 / -1; }
+    }
+}
+
+.conditions {
+    min-width: 0;
+    color: inherit;
+    > button {
+        display: block;
+        cursor: pointer;
+        color: inherit;
+        padding: 8px 0;
+        border: 0;
+        background: none;
+        font-size: 16px;
+        font-weight: 650;
+        min-height: 44px;
+        &:focus-visible { outline: 2px solid white; }
+        &::after { content: ' ＋'; }
+        &[aria-expanded='true']::after { content: ' −'; }
+    }
+    > span { display: block; font-size: 14px; margin-bottom: 8px; }
+    .fields[hidden] { display: none; }
+}
+
+.hint { display: block; font-size: 11px; }
+
+.validation { display: block; color: #962544; margin-top: 4px; }
 
 .submit, .plan {
     padding: 12px;

@@ -2,18 +2,21 @@ import {
     type FC,
     useEffect,
     useRef,
-    useState,
 } from 'react';
 import { useSelector } from 'react-redux';
 
+import { Typography } from '../../../../common/components/Typography';
+import { PARAGRAPH_TEXT_PROPS } from '../../../../common/constants/typography';
+import { useActions } from '../../../../common/hooks/useActions';
 import styles from '../../index.module.scss';
+import { plannerActions } from '../../redux/actions';
 import {
     groupTransferSelector,
     isTransferAvailableSelector,
-    isTransferVisibleSelector,
-    openTransferSelector,
-    transferStopSelector,
+    panelSelector,
+    transferRestrictionSelector,
 } from '../../redux/store/selectors';
+import { getTransferTimingLabel } from '../../utils/getTransferTimingLabel';
 import { RequestDetails } from './RequestDetails';
 import { Schedule } from './Schedule';
 import { TransferActions } from './TransferActions';
@@ -22,48 +25,68 @@ import { TransferRoute } from './TransferRoute';
 
 export const TransferRequest: FC = () => {
     const route = useSelector(groupTransferSelector);
-    const openRequest = useSelector(openTransferSelector);
-    const selected = useSelector(transferStopSelector);
-    const showDetails = useSelector(isTransferVisibleSelector);
+    const { setPanel } = useActions(plannerActions);
+    const restriction = useSelector(transferRestrictionSelector);
     const available = useSelector(isTransferAvailableSelector);
-
-    const [expanded, setExpanded] = useState(openRequest);
-
+    const expanded = useSelector(panelSelector) === 'request';
     const card = useRef<HTMLElement>(null);
 
     useEffect(() => {
-        if (openRequest) card.current?.scrollIntoView?.({ block: 'start' });
-    }, [openRequest]);
+        if (!expanded || !available) return;
 
-    if (!available || !route || !selected) return null;
+        const target = card.current?.querySelector<HTMLElement>('select, [role="status"]') ?? card.current;
 
-    const visible = showDetails || expanded;
+        target?.scrollIntoView?.({ block: 'center' });
+        target?.focus({ preventScroll: true });
+    }, [
+        expanded,
+        available,
+    ]);
+
+    if (!available || !route) return null;
+
+    const toggleDetails = () => {
+        setPanel(expanded
+            ? null
+            : 'request');
+    };
 
     return (
         <section
             aria-labelledby='transfer-title'
             className={styles.transfer}
-            data-expanded={expanded}
             ref={card}
+            tabIndex={-1}
         >
             <TransferHeader
                 expanded={expanded}
-                onToggle={() => { setExpanded((current) => !current); }}
-                visible={visible}
+                onToggle={toggleDetails}
             />
 
-            <Schedule visible={visible} />
+            <Schedule />
+
+            {restriction && <Typography {...PARAGRAPH_TEXT_PROPS}>{restriction}</Typography>}
 
             <div
                 hidden={!expanded}
                 id='transfer-details'
             >
-                <RequestDetails />
+                {expanded && <RequestDetails />}
             </div>
 
-            {visible && route.status !== 'declined' && <TransferActions />}
+            {route.status !== 'declined' && (
+                <details className={styles.calculation}>
+                    <summary>Маршрут и участники</summary>
 
-            {visible && <TransferRoute expanded={expanded} />}
+                    {route.timing && (
+                        <Typography {...PARAGRAPH_TEXT_PROPS}>{getTransferTimingLabel(route.timing)}</Typography>
+                    )}
+
+                    <TransferRoute />
+                </details>
+            )}
+
+            {route.status === 'collecting' && <TransferActions />}
         </section>
     );
 };

@@ -13,7 +13,9 @@ import styles from '../../index.module.scss';
 import { transferActions } from '../../redux/actions';
 import {
     groupTransferSelector,
+    isEventBusySelector,
     transferPeopleSelector,
+    transferRestrictionSelector,
     transferStatusSelector,
     transferStopSelector,
 } from '../../redux/store/selectors';
@@ -22,7 +24,7 @@ export const TransferForm: FC = () => {
     const route = useSelector(groupTransferSelector);
     const selected = useSelector(transferStopSelector);
     const count = useSelector(transferPeopleSelector);
-    const pending = useParamsSelector(transferStatusSelector, RuntimeStatuses.Loading);
+    const pending = useSelector(isEventBusySelector);
 
     const {
         requestTransfer,
@@ -36,7 +38,10 @@ export const TransferForm: FC = () => {
         requestTransfer();
     };
 
-    if (!selected || route?.status !== 'collecting') return null;
+    const restriction = useSelector(transferRestrictionSelector);
+    const failed = useParamsSelector(transferStatusSelector, RuntimeStatuses.Error);
+
+    if (route?.status !== 'collecting') return null;
 
     return (
         <form
@@ -50,8 +55,16 @@ export const TransferForm: FC = () => {
                 <select
                     disabled={pending}
                     onChange={(event) => { setTransferCity(event.target.value); }}
-                    value={selected.city}
+                    value={selected?.city ?? ''}
+                    required
                 >
+                    <option
+                        value=''
+                        disabled
+                    >
+                        Выберите место посадки
+                    </option>
+
                     {route.stops.map((stop) => <option key={stop.city}>{stop.city}</option>)}
                 </select>
             </label>
@@ -72,10 +85,14 @@ export const TransferForm: FC = () => {
 
             <button
                 className={styles.submit}
-                disabled={pending}
+                disabled={pending || !selected || Boolean(restriction)}
                 type='submit'
             >
-                Отправить заявку
+                {failed
+                    ? 'Повторить'
+                    : `Отправить заявку на ${count} ${count === '1'
+                        ? 'человека'
+                        : 'человек'}`}
             </button>
         </form>
     );

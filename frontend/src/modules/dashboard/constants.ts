@@ -86,8 +86,8 @@ export const DATES = [
 ];
 
 export const DATE_LABELS = {
-    departureFrom: 'Выезд с',
-    returnBy: 'Вернуться до конца',
+    departureFrom: 'Выехать не раньше',
+    returnBy: 'Вернуться до',
 };
 
 export const GROUP_SIZES = Array.from({ length: 12 }, (_, index) => String(index + 1));

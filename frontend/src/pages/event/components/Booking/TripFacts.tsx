@@ -31,6 +31,10 @@ export const TripFacts: FC<ITripFactsProps> = ({
         options,
     } = route;
 
+    const terminal = route.originTerminal.startsWith(`${trip.origin}, `)
+        ? route.originTerminal.slice(trip.origin.length + 2)
+        : route.originTerminal;
+
     const direct = options.service === 'transfer';
 
     return (
@@ -47,7 +51,11 @@ export const TripFacts: FC<ITripFactsProps> = ({
                 <div>
                     <Typography {...BOLD_TEXT_PROPS}>Событие</Typography>
 
-                    <Typography {...INLINE_TEXT_PROPS}>{`${trip.time} — ${trip.endTime}`}</Typography>
+                    <Typography {...INLINE_TEXT_PROPS}>
+                        {trip.endTime
+                            ? `${trip.time} — ${trip.endTime}`
+                            : trip.time}
+                    </Typography>
                 </div>
 
                 <div>
@@ -55,7 +63,9 @@ export const TripFacts: FC<ITripFactsProps> = ({
                         {`Обратно · ${mode.toLowerCase()} в ${inbound.departure.slice(11)}`}
                     </Typography>
 
-                    <Typography {...INLINE_TEXT_PROPS}>{`${trip.origin}, ${formatDateTime(homeAt)}`}</Typography>
+                    <Typography {...INLINE_TEXT_PROPS}>
+                        {`${trip.origin}, ${formatDateTime(homeAt)} · ${terminal}`}
+                    </Typography>
                 </div>
             </div>
 

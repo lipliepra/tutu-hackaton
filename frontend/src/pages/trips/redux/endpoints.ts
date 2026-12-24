@@ -1,1 +1,4 @@
-export const ENDPOINTS = { trips: '/trips' };
+export const ENDPOINTS = {
+    trips: '/trips',
+    event: (id: string) => `/events/${encodeURIComponent(id)}`,
+};

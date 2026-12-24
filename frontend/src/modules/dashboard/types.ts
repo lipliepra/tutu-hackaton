@@ -82,11 +82,6 @@ export interface IOriginFieldProps {
     trip?: ITripForm;
 }
 
-/** Город проведения мероприятия. В общем поиске его выбирает пользователь. */
-export interface IDestinationFieldProps {
-    city?: string;
-}
-
 /** Дата отправления или крайняя дата возвращения. */
 export interface IDateFieldProps {
     field: 'departureFrom' | 'returnBy';

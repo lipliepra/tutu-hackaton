@@ -6,10 +6,10 @@ import {
     HEADING_2_PROPS,
     PARAGRAPH_TEXT_PROPS,
 } from '../../../../common/constants/typography';
-import { formatPrice } from '../../../../common/utils/formatTravel';
+import { getConditions } from '../../../../modules/dashboard/utils/getConditions';
 import styles from '../../index.module.scss';
 import {
-    tripBudgetSelector,
+    tripFieldsSelector,
     tripSelector,
 } from '../../redux/store/selectors';
 import { BookingShareTrip } from './BookingShareTrip';
@@ -18,7 +18,8 @@ import { EditTripButton } from './EditTripButton';
 
 export const BookingHeading: FC = () => {
     const trip = useSelector(tripSelector);
-    const budget = useSelector(tripBudgetSelector);
+    const fields = useSelector(tripFieldsSelector);
+    const summary = getConditions(fields);
 
     if (!trip) return null;
 
@@ -33,9 +34,9 @@ export const BookingHeading: FC = () => {
                 </Typography>
 
                 <Typography {...PARAGRAPH_TEXT_PROPS}>
-                    {`${trip.origin} → ${trip.city} · ${trip.people} чел.${budget
-                        ? ` · до ${formatPrice(Number(budget))}`
-                        : ''}`}
+                    {[`${trip.origin} → ${trip.city}`,
+                        `${trip.people} чел.`,
+                        summary].filter(Boolean).join(' · ')}
                 </Typography>
             </div>
 

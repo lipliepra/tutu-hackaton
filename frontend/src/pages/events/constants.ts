@@ -12,3 +12,11 @@ export const FORMATS = [
         label: 'С ночёвкой', value: 'overnight',
     },
 ] as const;
+
+export const SUGGESTIONS = {
+    departureFrom: 'Снять ограничение по выезду',
+    returnBy: 'Снять ограничение по возвращению',
+    format: 'Показать все форматы',
+    category: 'Показать все категории',
+    edit: 'Изменить условия',
+};

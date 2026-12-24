@@ -108,6 +108,7 @@
     margin-top: 36px;
 
     h2 {
+        color: #fff;
         font-size: 26px;
         line-height: 1.2;
         letter-spacing: -.035em;
@@ -124,7 +125,10 @@
 }
 
 @media (max-width: 767px) {
-    .hero { padding-block: 12px 24px; }
+    .hero {
+        padding-block: 12px 24px;
+        color: #181c2f;
+    }
     .intro { grid-template-columns: 1fr; gap: 18px; margin-top: 12px; }
     .intro > span { grid-row: 1; width: min(100%, 380px); justify-self: center; }
     .info {
@@ -364,10 +368,8 @@
     strong { font-size: 21px; letter-spacing: -.025em; }
     .verdict { font-weight: 680; font-size: 17px; }
 
-    &[data-missed='true'] {
-        background: #fff3dc;
-        color: #764211;
-    }
+    .excess { color: #962544; font-weight: 700; }
+    .saving { font-weight: 650; }
 }
 
 .headline {
@@ -523,12 +525,9 @@
     dd { margin: 0; text-align: right; font-weight: 650; }
 }
 
+.cost .excess { color: #962544; font-weight: 650; }
 .cost .saving { color: #155649; font-weight: 650; }
 .contacts .payable { margin-top: 20px; font-size: 18px; font-weight: 650; color: var(--tutu-ink); }
-.optional {
-    grid-column: 1 / -1;
-    &:empty { display: none; }
-}
 
 @media (min-width: 768px) {
     .costColumn {
@@ -988,12 +987,96 @@
 
     .transferForm, .transferConfirmed { grid-template-columns: minmax(0, 1fr); }
 
-    .transfer[data-expanded='false'] .transferRoute {
-        display: block;
-        ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; gap: 8px; margin-top: 12px; }
-        li { padding: 8px; background: white; border-radius: 12px; }
-        li:last-child, li::before, li::after { display: none; }
-    }
-    .schedule { font-size: 15px; }
     .transfer .transferConfirmed { padding: 14px; }
+}
+
+.pendingSummary, .warning {
+    padding: clamp(18px, 2.2vw, 28px);
+    margin-bottom: 18px;
+    border-radius: 22px;
+    background: #fff3dc;
+    color: #764211;
+
+    p { color: inherit; margin-top: 8px; }
+    strong { font-size: 21px; }
+}
+
+.page {
+    overflow-wrap: anywhere;
+    :is(button, summary, a, [tabindex]):focus-visible {
+        outline: 3px solid #41198f;
+        outline-offset: 3px;
+    }
+    .hero :is(button, a, summary):focus-visible { outline-color: white; }
+    .hero input[role='switch']:focus-visible { outline-color: white; }
+    .route select:focus-visible, .share input:focus-visible { outline-offset: 0; }
+    summary { cursor: pointer; min-height: 44px; padding-block: 10px; }
+    .route select { min-height: 44px; }
+    .inputs label:has([aria-invalid='true']) {
+        &:not(:focus-within) { box-shadow: inset 0 0 0 2px #b02954; }
+        > span:last-child { color: #962544; display: block; margin-top: 4px; }
+    }
+
+    .closeContacts {
+        background: transparent;
+        color: var(--tutu-violet);
+        margin: 8px;
+        padding: 12px;
+    }
+    .transfer button { white-space: normal; }
+    .transferForm { grid-template-columns: minmax(0, 1fr) minmax(125px, .4fr) minmax(165px, .75fr); }
+    .transferForm label { min-width: 0; }
+    .transferForm :is(select, input) { min-height: 38px; }
+    button:disabled { cursor: default; }
+    .transfer button:disabled { color: #514968; background: #e4e0ed; }
+}
+
+.bottomBar { display: none; }
+
+@media (max-width: 767px) {
+    .page {
+        .transferForm { grid-template-columns: minmax(0, 1fr); }
+        .transferTotal { white-space: normal; }
+        .transfer { padding: 16px; }
+        .conditions { gap: 6px; margin-block: 10px; }
+        .schedule { gap: 8px 18px; font-size: 14px; }
+        .actions button { font-size: 14px; }
+        .choices button { min-width: 0; }
+        .hero .info, .hero .form { min-width: 0; }
+        .intro { grid-template-columns: minmax(0, 1fr); }
+        .inputs label { min-width: 0; }
+        .contacts input { min-width: 0; }
+        .bookingActions .edit { width: 44px; height: 44px; }
+        &:has(.bottomBar) {
+            padding-bottom: calc(102px + env(safe-area-inset-bottom));
+            :focus { scroll-margin-block-end: 105px; }
+        }
+        &:has(input:focus:not([role='switch']), select:focus) .bottomBar { display: none; }
+    }
+
+    .bottomBar {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 20;
+        padding: 12px var(--tutu-gutter) calc(12px + env(safe-area-inset-bottom));
+        background: white;
+        box-shadow: 0 -4px 24px rgba(34, 20, 72, .12);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 15px;
+        font-weight: 700;
+
+        button {
+            cursor: pointer;
+            font-weight: inherit;
+            color: white;
+            border: none;
+            background: #6429df;
+            min-height: 46px;
+            padding: 10px 14px;
+            border-radius: 12px;
+        }
+    }
 }

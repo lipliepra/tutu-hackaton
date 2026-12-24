@@ -6,7 +6,7 @@ import {
     type TCategory,
 } from '../../common/types/events';
 import { type IRootState } from '../../common/types/store';
-import { type TSearchFields } from '../../modules/dashboard/redux/dashboardSlice';
+import { type TSearchFields } from '../../modules/dashboard/types';
 import { type FORMATS } from './constants';
 
 /** Фильтр выдачи по длительности или дням поездки. */
@@ -18,6 +18,9 @@ export interface IGetEventsResult {
     list: Array<IEventSearchItem>;
 }
 
+/** Изменение одного ограничения, проверенное по результатам поиска. */
+export type TSearchSuggestion = 'category' | 'departureFrom' | 'returnBy' | 'format' | 'edit' | 'error' | number;
+
 /** Состояние выдачи. Сохраняется, пока открыта карточка мероприятия. */
 export interface IEventsRootState extends IGetEventsResult {
     /** Статус последнего запроса выдачи. */
@@ -28,6 +31,13 @@ export interface IEventsRootState extends IGetEventsResult {
     format?: TTripFormat;
     /** Параметры на момент поиска, независимо от последующих правок формы. */
     submittedSearch?: TSearchFields;
+    /** Последний расчёт для карточек на главной после выхода из поиска. */
+    lastSearch?: {
+        fields: TSearchFields;
+        list: Array<IEventSearchItem>;
+    };
+    /** Минимальный бюджет или фильтр, который можно снять. */
+    suggestion?: TSearchSuggestion;
 }
 
 /** Состояние Redux с подключённой выдачей. */

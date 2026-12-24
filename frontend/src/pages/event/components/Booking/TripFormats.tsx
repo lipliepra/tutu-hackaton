@@ -8,6 +8,7 @@ import {
     choicesSelector,
     tripOptionsSelector,
 } from '../../redux/store/selectors';
+import { TransferOption } from './TransferOption';
 import { TripFormat } from './TripFormat';
 
 export const TripFormats: FC = () => {
@@ -27,6 +28,8 @@ export const TripFormats: FC = () => {
                         option={option}
                     />
                 ))}
+
+                <TransferOption />
             </div>
         </section>
     );

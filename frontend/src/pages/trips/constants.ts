@@ -1,5 +1,5 @@
 export const TRANSFER_STATUS = {
-    collecting: 'Заявка отправлена · Идёт сбор заявок',
+    collecting: 'Заявка отправлена · Ждём решения перевозчика',
     confirmed: 'Трансфер подтверждён',
     declined: 'Перевозчик отказал',
 };

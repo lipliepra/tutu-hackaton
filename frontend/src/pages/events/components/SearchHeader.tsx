@@ -15,7 +15,10 @@ export const SearchHeader: FC = () => {
     const { getEvents } = useActions(eventsPageActions);
 
     return (
-        <div className={styles.hero}>
+        <div
+            className={styles.hero}
+            id='event-search'
+        >
             <Typography
                 className={styles.title}
                 pattern={TextPatterns.Inherit}

@@ -6,6 +6,7 @@ import { TRIP_FORMATS } from '../../constants';
 import { plannerActions } from '../../redux/actions';
 import {
     isExplicitSelector,
+    selectionSelector,
     tripOptionsSelector,
 } from '../../redux/store/selectors';
 import { type ITripFormatProps } from '../../types';
@@ -15,7 +16,11 @@ export const TripFormat: FC<ITripFormatProps> = ({ option }) => {
     const current = useSelector(tripOptionsSelector);
     const explicit = useSelector(isExplicitSelector);
 
-    const { setTripOptions } = useActions(plannerActions);
+    const selection = useSelector(selectionSelector);
+    const {
+        setSelection,
+        setTripOptions,
+    } = useActions(plannerActions);
 
     const {
         nights,
@@ -23,14 +28,27 @@ export const TripFormat: FC<ITripFormatProps> = ({ option }) => {
         options,
     } = option;
 
-    const selected = current?.nights === nights && current?.service === options?.service;
+    const currentFormat = current?.nights === nights && current?.service === options?.service;
+    const selected = selection === 'trip' && currentFormat;
     const direct = options?.service === 'transfer';
+
+    const handleClick = () => {
+        if (selected && (!direct || explicit)) return;
+
+        if (selection === 'transfer' && currentFormat) {
+            setSelection('trip');
+
+            return;
+        }
+
+        if (options) setTripOptions(options);
+    };
 
     return (
         <button
             aria-pressed={selected && (!direct || explicit)}
             disabled={Boolean(issue)}
-            onClick={() => { setTripOptions(options); }}
+            onClick={handleClick}
             type='button'
         >
             <strong>

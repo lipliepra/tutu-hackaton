@@ -18,15 +18,12 @@ import {
 import { type ITransferStopsProps } from '../../types';
 import { getTransferStops } from '../../utils/getTransferStops';
 
-export const TransferStops: FC<ITransferStopsProps> = ({
-    returning,
-    expanded,
-}) => {
+export const TransferStops: FC<ITransferStopsProps> = ({ returning }) => {
     const event = useSelector(eventSelector);
     const transfer = useSelector(groupTransferSelector);
     const selected = useSelector(transferStopSelector);
 
-    if (!transfer || !event || !selected) return null;
+    if (!transfer || !event) return null;
 
     const points = getTransferStops(transfer, event.venue, returning);
 
@@ -37,7 +34,7 @@ export const TransferStops: FC<ITransferStopsProps> = ({
         >
             {points.map((point) => (
                 <li
-                    aria-current={point.name === selected.city}
+                    aria-current={point.name === selected?.city}
                     key={point.name}
                 >
                     <Typography {...STRONG_TEXT_PROPS}>{point.name}</Typography>
@@ -48,13 +45,9 @@ export const TransferStops: FC<ITransferStopsProps> = ({
                             : formatPassengerCount(point.count)}
                     </Typography>
 
-                    {expanded && (
-                        <time dateTime={point.time}>
-                            <Typography {...INLINE_TEXT_PROPS}>
-                                {formatDateTime(point.time)}
-                            </Typography>
-                        </time>
-                    )}
+                    <time dateTime={point.time}>
+                        <Typography {...INLINE_TEXT_PROPS}>{formatDateTime(point.time)}</Typography>
+                    </time>
                 </li>
             ))}
         </ol>

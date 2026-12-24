@@ -17,34 +17,43 @@ import {
 } from '../../../modules/dashboard/redux/dashboardSlice';
 import { ENDPOINTS } from './endpoints';
 import {
+    acceptPrice,
     resetEvent,
     setBookingStatus,
+    setCheckingTransfer,
     setContactField,
     setEvent,
     setEventError,
     setEventSource,
     setEventStatus,
+    setPanel,
     setPlanParams,
+    setSelection,
     setTransfer,
     setTransferCity,
     setTransferPeople,
     setTransferStatus,
+    validateContacts,
 } from './reducers';
 import {
     bookingIdSelector,
+    checkingTransferSelector,
     eventDataSelector,
     eventSourceSelector,
     groupTransferSelector,
     isBookingAllowedSelector,
     isEventBusySelector,
-    isExplicitSelector,
+    isRequestSelectedSelector,
     isSavingSelector,
     planParamsSelector,
+    selectedTripOptionsSelector,
     transferPeopleSelector,
+    transferRestrictionSelector,
     transferStopSelector,
     tripFieldsSelector,
     tripSelector,
 } from './store/selectors';
+import { getPreferredOptions } from '../utils/getPreferredOptions';
 import {
     type IEventResult,
     type IEventSource,
@@ -68,9 +77,14 @@ const getEvent = (): ThunkActionBase => (dispatch, getState) => {
         bookingId,
     } = source;
 
+    const plan = planParamsSelector(state);
+    // В выдаче бюджет фильтрует варианты. В карточке сравниваем его с полным расчётом.
     const params = bookingId !== null
         ? { bookingId }
-        : planParamsSelector(state);
+        : plan && {
+            ...plan,
+            budget: undefined,
+        };
 
     const {
         signal,
@@ -89,6 +103,21 @@ const getEvent = (): ThunkActionBase => (dispatch, getState) => {
             if (signal.aborted) return;
 
             const result = response.data.result;
+
+            const preferred = result && getPreferredOptions(result, plan);
+
+            if (preferred) {
+                runFinally();
+
+                dispatch(setPlanParams({
+                    ...getTripParams(tripFieldsSelector(getState())),
+                    ...preferred,
+                }));
+
+                dispatch(getEvent());
+
+                return;
+            }
 
             if (result) {
                 dispatch(setEvent(result));
@@ -117,6 +146,7 @@ const initEvent = (source: IEventSource): ThunkActionBase => (dispatch, getState
     const { dashboard } = getState();
     const fields = source.fields ?? {
         ...dashboard,
+        hasTicket: source.auto === false && dashboard.hasTicket,
         origin: source.suggestedOrigin && dashboard.origin === DASHBOARD_INITIAL_STATE.origin
             ? source.suggestedOrigin
             : dashboard.origin,
@@ -127,7 +157,8 @@ const initEvent = (source: IEventSource): ThunkActionBase => (dispatch, getState
 
     if (source.bookingId === null && (source.fields || source.auto)) {
         dispatch(setPlanParams({
-            ...getTripParams(fields), ...source.options,
+            ...getTripParams(fields),
+            ...source.options,
         }));
     }
 
@@ -135,37 +166,80 @@ const initEvent = (source: IEventSource): ThunkActionBase => (dispatch, getState
 };
 
 const planTrip = (): ThunkActionBase => (dispatch, getState) => {
-    dispatch(setPlanParams(getTripParams(tripFieldsSelector(getState()))));
+    const state = getState();
+    const fields = tripFieldsSelector(state);
+    const trip = tripSelector(state);
+    const options = trip?.origin === fields.origin
+        ? selectedTripOptionsSelector(state)
+        : undefined;
+
+    if (fields.budget && (!Number.isSafeInteger(Number(fields.budget)) || Number(fields.budget) < 1)) return;
+
+    const keepTransfer = isRequestSelectedSelector(state) && trip?.origin === fields.origin;
+
+    dispatch(setSelection(keepTransfer
+        ? 'transfer'
+        : 'trip'));
+
+    dispatch(setPlanParams({
+        ...getTripParams(fields),
+        ...options,
+    }));
+
     dispatch(getEvent());
 };
 
-const editTrip = (): ThunkActionBase => (dispatch) => {
+const editTrip = (): ThunkActionBase => (dispatch, getState) => {
+    eventRequests.abort(getState);
+
+    dispatch(setEventStatus(RuntimeStatuses.Ready));
+    dispatch(setPanel(null));
     dispatch(setPlanParams(undefined));
-    dispatch(getEvent());
 };
 
 const setTripOptions = (options: ITripOptions): ThunkActionBase => (dispatch, getState) => {
+    dispatch(setSelection('trip'));
+
     dispatch(setPlanParams({
-        ...getTripParams(tripFieldsSelector(getState())), ...options,
+        ...getTripParams(tripFieldsSelector(getState())),
+        ...options,
     }));
+
     dispatch(getEvent());
 };
 
 const changeTicket = (hasTicket: boolean): ThunkActionBase => (dispatch, getState) => {
     const state = getState();
+
     const fields = {
-        ...tripFieldsSelector(state), hasTicket,
+        ...tripFieldsSelector(state),
+        hasTicket,
     };
 
-    const options = isExplicitSelector(state)
-        ? tripSelector(state)?.route?.options
-        : eventSourceSelector(state)?.options;
+    const requested = planParamsSelector(state);
+
+    const options = requested?.nights !== undefined || requested?.service
+        ? requested
+        : selectedTripOptionsSelector(state);
 
     dispatch(setTripFields(fields));
+
     dispatch(setPlanParams({
-        ...getTripParams(fields), ...options,
+        ...options,
+        ...getTripParams(fields),
     }));
+
     dispatch(getEvent());
+};
+
+const openContacts = (): ThunkActionBase => (dispatch, getState) => {
+    const state = getState();
+    const trip = tripSelector(state);
+
+    if (!trip || isEventBusySelector(state)) return;
+
+    dispatch(acceptPrice(trip.totalPrice));
+    dispatch(setPanel('contacts'));
 };
 
 const bookTrip = (): ThunkActionBase => (dispatch, getState) => {
@@ -190,7 +264,7 @@ const bookTrip = (): ThunkActionBase => (dispatch, getState) => {
         hasTicket: trip.hasTicket,
         budget: budget === ''
             ? null
-            : Number(budget),
+            : Math.max(Number(budget), trip.totalPrice),
         options: trip.route?.options ?? null,
     }, { signal })
         .then((response) => {
@@ -217,13 +291,13 @@ const bookTrip = (): ThunkActionBase => (dispatch, getState) => {
         }));
 };
 
-const changeTransfer = (request: ITransferRequest | null): ThunkActionBase => (dispatch, getState) => {
+// После сетевой ошибки проверяем состояние заявки, не повторяя PUT или DELETE.
+const verifyTransfer = (): ThunkActionBase => (dispatch, getState) => {
     const state = getState();
-    const data = eventDataSelector(state);
+    const event = eventDataSelector(state)?.event;
 
-    if (!data || isEventBusySelector(state) || bookingIdSelector(state) !== null) return;
+    if (!event || !checkingTransferSelector(state)) return;
 
-    const url = ENDPOINTS.transfer(data.event.id);
     const {
         signal,
         runFinally,
@@ -231,19 +305,27 @@ const changeTransfer = (request: ITransferRequest | null): ThunkActionBase => (d
 
     dispatch(setTransferStatus(RuntimeStatuses.Loading));
 
-    const update = request
-        ? API_CONTROLLER.put<IGroupTransfer>(url, request, { signal })
-        : API_CONTROLLER.delete<IGroupTransfer>(url, { signal });
-
-    update
-        .then((response) => {
+    API_CONTROLLER.get<IEventResult>(ENDPOINTS.event(event.id), {
+        signal,
+        timeout: 12000,
+        params: {
+            ...planParamsSelector(state),
+            budget: undefined,
+        },
+    })
+        .then(({ data }) => {
             if (signal.aborted) return;
 
-            const result = response.data.result;
+            const transfer = data.result?.groupTransfer;
 
-            if (result) {
-                dispatch(setTransfer(result));
-                dispatch(setTransferStatus(RuntimeStatuses.Ready));
+            if (transfer && transfer.myRequest !== undefined) {
+                const changed = Boolean(transfer.myRequest) !== Boolean(groupTransferSelector(state)?.myRequest);
+
+                dispatch(setTransfer(transfer));
+                dispatch(setCheckingTransfer(false));
+                dispatch(setTransferStatus(changed
+                    ? RuntimeStatuses.Ready
+                    : RuntimeStatuses.Error));
             } else {
                 dispatch(setTransferStatus(RuntimeStatuses.Error));
             }
@@ -257,13 +339,80 @@ const changeTransfer = (request: ITransferRequest | null): ThunkActionBase => (d
         }));
 };
 
+const changeTransfer = (request: ITransferRequest | null): ThunkActionBase => (dispatch, getState) => {
+    const state = getState();
+    const data = eventDataSelector(state);
+
+    if (!data || checkingTransferSelector(state) || isEventBusySelector(state)) return;
+
+    if (bookingIdSelector(state) !== null) return;
+
+    const url = ENDPOINTS.transfer(data.event.id);
+    const {
+        signal,
+        runFinally,
+    } = bookingRequests.start(getState);
+
+    dispatch(setTransferStatus(RuntimeStatuses.Loading));
+
+    const config = {
+        signal,
+        timeout: 12000,
+    };
+
+    const update = request
+        ? API_CONTROLLER.put<IGroupTransfer>(url, request, config)
+        : API_CONTROLLER.delete<IGroupTransfer>(url, config);
+
+    const reconcile = () => {
+        dispatch(setCheckingTransfer(true));
+        dispatch(verifyTransfer());
+    };
+
+    update
+        .then(({ data: response }) => {
+            if (signal.aborted) return;
+
+            const result = response.result;
+
+            if (result && (request
+                ? result.myRequest
+                : result.myRequest === null)) {
+                dispatch(setTransfer(result));
+                dispatch(setTransferStatus(RuntimeStatuses.Ready));
+            } else {
+                reconcile();
+            }
+
+            runFinally();
+        })
+        .catch(onCatch({
+            dispatch,
+            runFinally,
+            runError: (error) => {
+                if (signal.aborted) return false;
+
+                if (!error.response || error.response.status >= 500 || error.response.status === 408) {
+                    reconcile();
+
+                    return false;
+                }
+
+                return setTransferStatus(RuntimeStatuses.Error);
+            },
+        }));
+};
+
 const requestTransfer = (): ThunkActionBase => (dispatch, getState) => {
     const state = getState();
     const transfer = groupTransferSelector(state);
     const stop = transferStopSelector(state);
     const people = Number(transferPeopleSelector(state));
 
+    if (transferRestrictionSelector(state) || checkingTransferSelector(state)) return;
+
     if (!stop || transfer?.status !== 'collecting' || transfer.myRequest) return;
+
     if (!Number.isSafeInteger(people) || people < 1) return;
 
     dispatch(changeTransfer({
@@ -294,15 +443,20 @@ export const plannerActions = {
     editTrip,
     setTripOptions,
     changeTicket,
+    setPanel,
+    setSelection,
 };
 
 export const bookingActions = {
+    openContacts,
     bookTrip,
+    validateContacts,
     setContactField,
 };
 
 export const transferActions = {
     requestTransfer,
+    verifyTransfer,
     cancelTransfer,
     setTransferCity,
     setTransferPeople,

@@ -1,24 +1,47 @@
-import { type FC } from 'react';
+import {
+    type FC,
+    useEffect,
+    useRef,
+} from 'react';
 import { useSelector } from 'react-redux';
 
 import { PageLoader } from '../../../common/components/PageLoader';
 import styles from '../index.module.scss';
-import { Booking } from './Booking';
 import { EventIntro } from './EventIntro';
+import { MobileTotal } from './MobileTotal';
 import { PlanForm } from './PlanForm';
-import { TransferRequest } from './TransferRequest';
+import { PlanResult } from './PlanResult';
 import {
-    eventDataSelector,
     isEditingSelector,
-    isEventBusySelector,
     isEventLoadingSelector,
+    isSavingSelector,
 } from '../redux/store/selectors';
 
 export const EventPlanner: FC = () => {
     const editing = useSelector(isEditingSelector);
     const pending = useSelector(isEventLoadingSelector);
-    const busy = useSelector(isEventBusySelector);
-    const data = useSelector(eventDataSelector);
+    const saving = useSelector(isSavingSelector);
+
+    const focusResult = useRef(false);
+
+    useEffect(() => {
+        if (pending || !focusResult.current) return;
+
+        focusResult.current = false;
+        const target = document.getElementById(editing
+            ? 'plan-error'
+            : 'booking-title');
+
+        if (target) target.tabIndex = -1;
+
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView?.({ block: 'start' });
+    }, [
+        pending,
+        editing,
+    ]);
+
+    const onCalculate = () => { focusResult.current = true; };
 
     return (
         <main className={styles.page}>
@@ -28,17 +51,17 @@ export const EventPlanner: FC = () => {
             >
                 <EventIntro />
 
-                {editing && <PlanForm />}
+                {editing && <PlanForm onCalculate={onCalculate} />}
             </div>
 
             <div
                 aria-busy={pending}
-                inert={busy}
+                inert={saving}
             >
-                {editing
-                    ? data?.issue && <TransferRequest />
-                    : <Booking />}
+                <PlanResult />
             </div>
+
+            <MobileTotal />
 
             {pending && (
                 <div className={styles.planLoader}>

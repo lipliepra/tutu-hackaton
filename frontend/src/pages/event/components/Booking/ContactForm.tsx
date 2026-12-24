@@ -1,6 +1,8 @@
 import {
     type FC,
     type SubmitEventHandler,
+    useEffect,
+    useRef,
 } from 'react';
 import { useSelector } from 'react-redux';
 
@@ -14,29 +16,62 @@ import { RuntimeStatuses } from '../../../../common/enums/statuses';
 import { useActions } from '../../../../common/hooks/useActions';
 import { useParamsSelector } from '../../../../common/hooks/useParamSelector';
 import { formatPrice } from '../../../../common/utils/formatTravel';
+import { getTripContents } from '../../../../common/utils/getTripContents';
 import styles from '../../index.module.scss';
-import { bookingActions } from '../../redux/actions';
+import {
+    bookingActions,
+    plannerActions,
+} from '../../redux/actions';
 import {
     bookingStatusSelector,
     bookingTripSelector,
+    isEventBusySelector,
     isTransferSelectionRequiredSelector,
+    panelSelector,
 } from '../../redux/store/selectors';
 import { ContactFields } from './ContactFields';
 
 export const ContactForm: FC = () => {
     const trip = useSelector(bookingTripSelector);
     const transferSelectionRequired = useSelector(isTransferSelectionRequiredSelector);
-    const pending = useParamsSelector(bookingStatusSelector, RuntimeStatuses.Loading);
     const error = useParamsSelector(bookingStatusSelector, RuntimeStatuses.Error);
 
-    const { bookTrip } = useActions(bookingActions);
+    const busy = useSelector(isEventBusySelector);
+    const open = useSelector(panelSelector) === 'contacts';
+    const form = useRef<HTMLFormElement>(null);
+    const { setPanel } = useActions(plannerActions);
+    const {
+        bookTrip,
+        validateContacts,
+    } = useActions(bookingActions);
+
+    useEffect(() => {
+        if (!open) return;
+
+        form.current?.scrollIntoView?.({ block: 'center' });
+        form.current?.querySelector('input')?.focus({ preventScroll: true });
+    }, [open]);
 
     const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
         event.preventDefault();
 
-        if (pending || !event.currentTarget.checkValidity()) return;
+        if (busy) return;
+
+        validateContacts();
+        const invalid = event.currentTarget.querySelector<HTMLInputElement>('input:invalid');
+
+        if (invalid) {
+            invalid.focus();
+
+            return;
+        }
 
         bookTrip();
+    };
+
+    const closeForm = () => {
+        setPanel(null);
+        window.requestAnimationFrame(() => { document.getElementById('checkout')?.focus(); });
     };
 
     if (!trip) return null;
@@ -49,12 +84,15 @@ export const ContactForm: FC = () => {
         );
     }
 
+    if (!open) return null;
+
     return (
         <form
             aria-labelledby='contacts-title'
-            autoComplete='off'
             className={styles.contacts}
             onSubmit={handleSubmit}
+            ref={form}
+            noValidate
         >
             <Typography
                 {...HEADING_2_PROPS}
@@ -65,6 +103,10 @@ export const ContactForm: FC = () => {
 
             <Typography {...PARAGRAPH_TEXT_PROPS}>
                 Проверьте данные перед оформлением. Бронирование без оплаты.
+            </Typography>
+
+            <Typography {...PARAGRAPH_TEXT_PROPS}>
+                {getTripContents(trip)}
             </Typography>
 
             <ContactFields />
@@ -86,10 +128,18 @@ export const ContactForm: FC = () => {
 
             <button
                 className={styles.primary}
-                disabled={pending}
+                disabled={busy}
                 type='submit'
             >
                 Забронировать поездку
+            </button>
+
+            <button
+                className={styles.closeContacts}
+                onClick={closeForm}
+                type='button'
+            >
+                Свернуть
             </button>
         </form>
     );

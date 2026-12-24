@@ -4,23 +4,38 @@ import { useSelector } from 'react-redux';
 import { Typography } from '../../../../common/components/Typography';
 import {
     HEADING_3_PROPS,
+    PARAGRAPH_TEXT_PROPS,
     STRONG_TEXT_PROPS,
 } from '../../../../common/constants/typography';
 import { formatPrice } from '../../../../common/utils/formatTravel';
 import styles from '../../index.module.scss';
-import {
-    showMissedConnectionSelector,
-    tripSelector,
-} from '../../redux/store/selectors';
+import { tripSelector } from '../../redux/store/selectors';
 import { getSummaryTitle } from '../../utils/getSummaryTitle';
+import { BudgetStatus } from './BudgetStatus';
 import { ReturnCalculation } from './ReturnCalculation';
 import { TripSummaryContent } from './TripSummaryContent';
 
+const getLocalSummary = (hasTicket: boolean | undefined, price: number, people: number) => hasTicket
+    ? 'Билеты уже есть, поездка не требуется'
+    : `${formatPrice(price)} за ${people} чел.`;
+
 export const TripSummary: FC = () => {
     const trip = useSelector(tripSelector);
-    const missed = useSelector(showMissedConnectionSelector);
 
-    if (!trip?.route) return null;
+    if (!trip) return null;
+    if (!trip.route) {
+        return (
+            <section className={styles.summary}>
+                <Typography {...HEADING_3_PROPS}>Событие в вашем городе</Typography>
+
+                <Typography {...PARAGRAPH_TEXT_PROPS}>
+                    {getLocalSummary(trip.hasTicket, trip.totalPrice, trip.people)}
+                </Typography>
+
+                <BudgetStatus />
+            </section>
+        );
+    }
 
     const { route } = trip;
 
@@ -31,26 +46,24 @@ export const TripSummary: FC = () => {
     } = route;
 
     const flight = mode === 'Самолёт';
-    const title = getSummaryTitle(missed, flight, options.nights);
+    const title = getSummaryTitle(route, trip.date);
 
     return (
         <section
             aria-label='Кратко о поездке'
-            aria-live='polite'
             className={styles.summary}
-            data-missed={missed}
         >
             <div className={styles.headline}>
                 <Typography {...HEADING_3_PROPS}>{title}</Typography>
 
-                {!missed && (
-                    <Typography {...STRONG_TEXT_PROPS}>
-                        {trip.people === 1
-                            ? `${formatPrice(trip.totalPrice)} за одного человека`
-                            : `${formatPrice(trip.totalPrice)} за ${trip.people} чел. · ${formatPrice(trip.totalPrice / trip.people)} на человека`}
-                    </Typography>
-                )}
+                <Typography {...STRONG_TEXT_PROPS}>
+                    {trip.people === 1
+                        ? `${formatPrice(trip.totalPrice)} за одного человека`
+                        : `${formatPrice(trip.totalPrice)} за ${trip.people} чел. · ${formatPrice(trip.totalPrice / trip.people)} на человека`}
+                </Typography>
             </div>
+
+            <BudgetStatus />
 
             <TripSummaryContent />
 

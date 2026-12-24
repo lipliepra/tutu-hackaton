@@ -12,6 +12,8 @@ import {
 export interface ITripTransferRequest extends ITransferRequest, Pick<IGroupTransfer, 'status' | 'price'> {
     /** Сеанс, на который запрошен трансфер. */
     event: IFeaturedEvent;
+    /** Срок решения из карточки события, если удалось его получить. */
+    decisionBy?: string;
 }
 
 /** Пропсы карточки заявки на трансфер. */

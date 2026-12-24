@@ -2,6 +2,8 @@ import {
     type ChangeEventHandler,
     useEffect,
     useLayoutEffect,
+    useRef,
+    useState,
 } from 'react';
 import { useSelector } from 'react-redux';
 import {
@@ -12,7 +14,7 @@ import {
 
 import { useActions } from '../../common/hooks/useActions';
 import { useParamsSelector } from '../../common/hooks/useParamSelector';
-import { type ITripSelection } from '../../modules/dashboard/getTripParams';
+import { type ITripSelection } from '../../modules/dashboard/types';
 import {
     bookingActions,
     eventPageActions,
@@ -20,6 +22,7 @@ import {
 import {
     contactFieldSelector,
     shouldRefreshSelector,
+    validateContactsSelector,
 } from './redux/store/selectors';
 import { getEventSource } from './utils/getEventSource';
 import { type IBookingContacts } from './types';
@@ -75,6 +78,10 @@ export const useInitEvent = () => {
 export const useContactField = (field: keyof IBookingContacts) => {
     const value = useParamsSelector(contactFieldSelector, field);
 
+    const validate = useSelector(validateContactsSelector);
+    const [invalid, setInvalid] = useState(false);
+
+    const input = useRef<HTMLInputElement>(null);
     const { setContactField } = useActions(bookingActions);
 
     const handleChange: ChangeEventHandler<HTMLInputElement> = (event) => {
@@ -84,7 +91,20 @@ export const useContactField = (field: keyof IBookingContacts) => {
         });
     };
 
+    useLayoutEffect(() => {
+        setInvalid(validate && Boolean(input.current && !input.current.validity.valid));
+    }, [
+        validate,
+        value,
+    ]);
+
     return {
+        name: field,
+        ref: input,
+        'aria-invalid': invalid,
+        'aria-describedby': invalid
+            ? `error-${field}`
+            : undefined,
         value,
         onChange: handleChange,
     };

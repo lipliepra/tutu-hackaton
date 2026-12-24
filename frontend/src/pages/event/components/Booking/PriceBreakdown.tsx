@@ -15,8 +15,8 @@ import {
     tripBudgetSelector,
     tripSelector,
 } from '../../redux/store/selectors';
-import { getBudgetMessage } from '../../utils/getBudgetMessage';
 import { getTicketCost } from '../../utils/getTicketCost';
+import { BudgetStatus } from './BudgetStatus';
 import { DetailRow } from './DetailRow';
 import { RouteCost } from './RouteCost';
 
@@ -71,12 +71,7 @@ export const PriceBreakdown: FC = () => {
                         {`Бюджет на всех · ${formatPrice(Number(budget))}`}
                     </Typography>
 
-                    <Typography
-                        {...PARAGRAPH_TEXT_PROPS}
-                        className={styles.saving}
-                    >
-                        {getBudgetMessage(Number(budget), totalPrice)}
-                    </Typography>
+                    <BudgetStatus />
                 </Fragment>
             )}
 

@@ -24,9 +24,15 @@ export const TransferTimes: FC = () => {
     return (
         <div className={styles.schedule}>
             <div>
+                <Typography {...BOLD_TEXT_PROPS}>{`Туда · ${selected.city}`}</Typography>
+
+                <Typography {...INLINE_TEXT_PROPS}>{formatDateTime(selected.pickupAt)}</Typography>
+            </div>
+
+            <div>
                 <Typography {...BOLD_TEXT_PROPS}>
                     {route.status === 'collecting'
-                        ? 'Планируемый выезд'
+                        ? 'Обратно · планируемый выезд'
                         : 'Выезд'}
                 </Typography>
 

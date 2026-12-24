@@ -13,11 +13,21 @@ export const ContactNameField: FC = () => {
 
             <input
                 {...field}
+                autoComplete='name'
                 maxLength={80}
                 pattern='.*\S.*'
                 placeholder='Анна'
                 required
             />
+
+            {field['aria-invalid'] && (
+                <Typography
+                    {...INLINE_TEXT_PROPS}
+                    id={`error-${field.name}`}
+                >
+                    Введите имя
+                </Typography>
+            )}
         </label>
     );
 };

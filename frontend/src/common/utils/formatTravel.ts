@@ -15,6 +15,10 @@ export const formatPassengerCount = (count: number) => plural.select(count) === 
 
 export const formatDateTime = (value: string) => `${dateFormat.format(parseISO(value))}, ${value.slice(11)}`;
 
+export const formatDecisionDeadline = (date?: string) => date
+    ? `Решение до ${formatDateTime(date)}`
+    : 'Срок решения уточняется';
+
 export const formatDuration = (minutes: number) => {
     if (minutes < 60) return `${minutes} мин`;
 

@@ -7,13 +7,16 @@ import {
     PARAGRAPH_TEXT_PROPS,
 } from '../../../../common/constants/typography';
 import { RuntimeStatuses } from '../../../../common/enums/statuses';
+import { useActions } from '../../../../common/hooks/useActions';
 import { useParamsSelector } from '../../../../common/hooks/useParamSelector';
 import {
     formatDateTime,
     formatDuration,
 } from '../../../../common/utils/formatTravel';
 import styles from '../../index.module.scss';
+import { transferActions } from '../../redux/actions';
 import {
+    checkingTransferSelector,
     groupTransferSelector,
     transferStatusSelector,
     transferStopSelector,
@@ -26,7 +29,24 @@ export const RequestDetails: FC = () => {
     const selected = useSelector(transferStopSelector);
     const error = useParamsSelector(transferStatusSelector, RuntimeStatuses.Error);
 
-    if (!route || !selected) return null;
+    const checking = useSelector(checkingTransferSelector);
+    const { verifyTransfer } = useActions(transferActions);
+
+    if (!route) return null;
+
+    if (checking) {
+        return error
+            ? (
+                <button
+                    className={styles.toggle}
+                    onClick={verifyTransfer}
+                    type='button'
+                >
+                    Не удалось проверить заявку. Проверить ещё раз
+                </button>
+            )
+            : <Typography {...PARAGRAPH_TEXT_PROPS}>Проверяем статус заявки…</Typography>;
+    }
 
     return (
         <div>
@@ -37,12 +57,14 @@ export const RequestDetails: FC = () => {
             {error && (
                 <p role='alert'>
                     <Typography {...INLINE_TEXT_PROPS}>
-                        Не удалось изменить заявку. Попробуйте ещё раз.
+                        {route.myRequest
+                            ? 'Не удалось отозвать заявку.'
+                            : 'Не удалось отправить. Повторить попытку можно в форме.'}
                     </Typography>
                 </p>
             )}
 
-            {route.status !== 'declined' && (
+            {selected && (
                 <Typography
                     {...PARAGRAPH_TEXT_PROPS}
                     className={styles.times}

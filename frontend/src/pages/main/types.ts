@@ -9,6 +9,7 @@ import {
     type TCategory,
 } from '../../common/types/events';
 import { type IRootState } from '../../common/types/store';
+import { type IEventsRootState } from '../events/types';
 
 /** Пропсы списка карточек в карусели событий. */
 export interface IEventListProps {
@@ -42,6 +43,8 @@ export interface IMainRootState {
 export interface IState extends IRootState {
     /** Данные главной страницы, доступные по ключу `state.main`. */
     main: IMainRootState;
+    /** Выдача подключается при первом открытии раздела событий. */
+    events?: IEventsRootState;
 }
 
 /** Тип Redux-экшенов главной страницы, получающих `dispatch` и `getState`. */

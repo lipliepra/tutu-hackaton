@@ -2,7 +2,8 @@ import { type FC } from 'react';
 import { useSelector } from 'react-redux';
 
 import {
-    isExplicitSelector,
+    isTransferSelectionRequiredSelector,
+    selectionSelector,
     tripFieldsSelector,
     tripSelector,
 } from '../../redux/store/selectors';
@@ -11,9 +12,10 @@ import { ShareTrip } from './ShareTrip';
 export const BookingShareTrip: FC = () => {
     const trip = useSelector(tripSelector);
     const fields = useSelector(tripFieldsSelector);
-    const explicit = useSelector(isExplicitSelector);
+    const selection = useSelector(selectionSelector);
+    const required = useSelector(isTransferSelectionRequiredSelector);
 
-    if (!trip) return null;
+    if (!trip || selection !== 'trip') return null;
 
     const options = trip.route?.options;
 
@@ -22,9 +24,9 @@ export const BookingShareTrip: FC = () => {
             fields={fields}
             id={trip.id}
             key={`${fields.hasTicket}:${JSON.stringify(options)}`}
-            options={explicit
-                ? options
-                : undefined}
+            options={required
+                ? undefined
+                : options}
         />
     );
 };

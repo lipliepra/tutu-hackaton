@@ -13,6 +13,10 @@ export const dashboardSlice = createSlice({
     name: 'dashboard',
     initialState: DASHBOARD_INITIAL_STATE,
     reducers: {
+        replaceSearch: (state, { payload }: PayloadAction<TSearchFields>) => {
+            Object.assign(state, payload);
+        },
+
         setSearchField: (state, { payload }: PayloadAction<ISearchFieldChange>) => {
             state[payload.field] = payload.value;
         },

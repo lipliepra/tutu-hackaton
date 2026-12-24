@@ -29,7 +29,7 @@ export const EventContent: FC = () => {
         return (
             <main className={styles.page}>
                 <p role='alert'>
-                    <Typography {...INLINE_TEXT_PROPS}>Не удалось загрузить мероприятие.</Typography>
+                    <Typography {...INLINE_TEXT_PROPS}>Не удалось проверить маршруты.</Typography>
                 </p>
 
                 <button

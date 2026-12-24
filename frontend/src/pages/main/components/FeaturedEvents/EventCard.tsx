@@ -17,9 +17,12 @@ import {
     TextPatterns,
     TextTags,
 } from '../../../../common/enums/common';
+import { useParamsSelector } from '../../../../common/hooks/useParamSelector';
 import { usePrefetchRoute } from '../../../../common/hooks/usePrefetchRoute';
+import { getTripContents } from '../../../../common/utils/getTripContents';
 import { navigation } from '../../../../common/utils/navigation';
 import styles from '../../index.module.scss';
+import { featuredTripSelector } from '../../redux/store/selectors';
 import { type IEventCardProps } from '../../types';
 
 export const EventCard: FC<IEventCardProps> = ({ event }) => {
@@ -34,6 +37,7 @@ export const EventCard: FC<IEventCardProps> = ({ event }) => {
         time,
     } = event;
 
+    const trip = useParamsSelector(featuredTripSelector, event.id);
     const { Icon } = CATEGORIES[category];
 
     const prefetchHandlers = usePrefetchRoute(ROUTING_URLS.URL_EVENT);
@@ -41,7 +45,7 @@ export const EventCard: FC<IEventCardProps> = ({ event }) => {
     const openEvent = () => {
         navigation(`${ROUTING_URLS.URL_EVENTS}/${event.id}`, { state: {
             fromFeatured: true,
-            suggestedOrigin: event.suggestedOrigin,
+            suggestedOrigin: trip?.origin ?? event.suggestedOrigin,
         } });
     };
 
@@ -59,7 +63,9 @@ export const EventCard: FC<IEventCardProps> = ({ event }) => {
                 {...INLINE_TEXT_PROPS}
                 className={styles.ticket}
             >
-                Билет на событие
+                {trip
+                    ? `Поездка за ${trip.people} чел.`
+                    : 'Только билет на событие · за 1 человека'}
             </Typography>
 
             <span className={styles.price}>
@@ -67,10 +73,12 @@ export const EventCard: FC<IEventCardProps> = ({ event }) => {
                     pattern={TextPatterns.Inherit}
                     tagName={TextTags.Strong}
                 >
-                    {`от ${priceFormat.format(price)} ₽`}
+                    {trip
+                        ? `${priceFormat.format(trip.totalPrice)} ₽`
+                        : `от ${priceFormat.format(price)} ₽`}
                 </Typography>
 
-                {oldPrice && (
+                {!trip && oldPrice && (
                     <Fragment>
                         <Typography
                             pattern={TextPatterns.Inherit}
@@ -88,6 +96,15 @@ export const EventCard: FC<IEventCardProps> = ({ event }) => {
                     </Fragment>
                 )}
             </span>
+
+            <Typography
+                {...INLINE_TEXT_PROPS}
+                className={styles.includes}
+            >
+                {trip
+                    ? getTripContents(trip)
+                    : 'Проверить маршрут'}
+            </Typography>
 
             <Typography
                 {...INLINE_TEXT_PROPS}

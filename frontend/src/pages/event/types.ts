@@ -2,6 +2,7 @@ import { type Ref } from 'react';
 
 import { type RuntimeStatuses } from '../../common/enums/statuses';
 import { type ThunkActionBaseCommon } from '../../common/types/api';
+import { type TFunc } from '../../common/types/common';
 import {
     type IEventSearchItem,
     type IFeaturedEvent,
@@ -20,7 +21,12 @@ import {
     type getTripParams,
     type ITripSelection,
 } from '../../modules/dashboard/getTripParams';
-import { type TSearchFields } from '../../modules/dashboard/redux/dashboardSlice';
+import { type TSearchFields } from '../../modules/dashboard/types';
+
+/** Вызывается при явном расчёте для перевода фокуса на результат. */
+export interface IPlanFormProps {
+    onCalculate: TFunc;
+}
 
 /** Причина недоступности варианта поездки. */
 export interface IIssue {
@@ -112,10 +118,20 @@ export interface IEventRootState {
     data: IEventResult | null;
     /** Отображаемый расчёт соответствует явно выбранному варианту поездки. */
     isExplicit: boolean;
+    /** Активный план или сбор на трансфер. При исчезновении варианта требуется новый выбор. */
+    selection: 'trip' | 'transfer' | 'missing';
+    /** Открытая пользователем форма оформления или заявки. */
+    panel: 'contacts' | 'request' | null;
+    /** Новый лимит, явно подтверждённый для текущего расчёта. */
+    acceptedPrice?: number;
+    /** После неопределённого ответа нельзя повторять запись до сверки заявки. */
+    checkingTransfer?: boolean;
     status: RuntimeStatuses;
     error?: IEventError;
     /** Значения полей до оформления или выхода из карточки. */
     contacts: IBookingContacts;
+    /** Показываем ошибки полей после первой попытки отправить форму. */
+    validateContacts: boolean;
     /** Состояние оформления заказа отдельно от расчёта. */
     bookingStatus: RuntimeStatuses;
     /** Состояние подачи или отзыва заявки. */
@@ -200,9 +216,8 @@ export interface ITripFactsProps {
     route: IItinerary;
 }
 
-/** Пояснение о пропущенном рейсе и стоимости варианта с ночёвкой. */
+/** Расчёт времени для пропущенного вечернего рейса. */
 export interface IMissedConnectionProps {
-    trip: Pick<IEventSearchItem, 'origin' | 'people' | 'totalPrice'>;
     route: IItinerary;
 }
 
@@ -271,28 +286,18 @@ export interface IHotelSelectProps {
     options: ITripOptions;
 }
 
-/** Видимость расписания трансфера с учётом срочности и раскрытия блока. */
-export interface IScheduleProps {
-    visible: boolean;
-}
-
 /** Подсказка о посадке и заявке в зависимости от раскрытия трансфера. */
 export interface ITransferPickupProps {
-    visible: boolean;
     expanded: boolean;
 }
 
 /** Пропсы заголовка трансфера и кнопки раскрытия заявки. */
-export interface ITransferHeaderProps extends ITransferPickupProps {
+export interface ITransferHeaderProps {
+    expanded: boolean;
     onToggle: () => void;
 }
 
-/** Показ времени и переключателя направления на раскрытом маршруте. */
-export interface ITransferRouteProps {
-    expanded: boolean;
-}
-
 /** Остановки в порядке следования автобуса для выбранного направления. */
-export interface ITransferStopsProps extends ITransferRouteProps {
+export interface ITransferStopsProps {
     returning: boolean;
 }

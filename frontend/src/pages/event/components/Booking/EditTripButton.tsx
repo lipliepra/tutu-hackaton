@@ -11,6 +11,7 @@ export const EditTripButton: FC = () => {
     return (
         <button
             className={styles.edit}
+            id='edit-trip'
             onClick={editTrip}
             type='button'
         >

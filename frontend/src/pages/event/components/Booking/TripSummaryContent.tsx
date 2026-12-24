@@ -1,8 +1,11 @@
-import { type FC } from 'react';
+import {
+    type FC,
+    Fragment,
+} from 'react';
 import { useSelector } from 'react-redux';
 
 import {
-    showMissedConnectionSelector,
+    hasMissedConnectionSelector,
     tripSelector,
 } from '../../redux/store/selectors';
 import { MissedConnection } from './MissedConnection';
@@ -10,25 +13,20 @@ import { TripFacts } from './TripFacts';
 
 export const TripSummaryContent: FC = () => {
     const trip = useSelector(tripSelector);
-    const missed = useSelector(showMissedConnectionSelector);
+    const missed = useSelector(hasMissedConnectionSelector);
 
     if (!trip?.route) return null;
 
     const { route } = trip;
 
-    if (missed) {
-        return (
-            <MissedConnection
+    return (
+        <Fragment>
+            <TripFacts
                 route={route}
                 trip={trip}
             />
-        );
-    }
 
-    return (
-        <TripFacts
-            route={route}
-            trip={trip}
-        />
+            {missed && <MissedConnection route={route} />}
+        </Fragment>
     );
 };

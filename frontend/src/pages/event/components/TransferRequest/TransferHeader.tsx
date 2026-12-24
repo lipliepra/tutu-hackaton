@@ -8,12 +8,10 @@ import {
     INLINE_TEXT_PROPS,
     PARAGRAPH_TEXT_PROPS,
 } from '../../../../common/constants/typography';
-import {
-    formatPassengerCount,
-    formatPrice,
-} from '../../../../common/utils/formatTravel';
+import { formatPrice } from '../../../../common/utils/formatTravel';
 import styles from '../../index.module.scss';
 import {
+    canOpenRequestSelector,
     groupTransferSelector,
     transferTotalSelector,
     urgentTransferSelector,
@@ -24,13 +22,14 @@ import { getTransferToggleLabel } from '../../utils/getTransferToggleLabel';
 import { TransferPickup } from './TransferPickup';
 
 export const TransferHeader: FC<ITransferHeaderProps> = ({
-    visible,
     expanded,
     onToggle,
 }) => {
     const route = useSelector(groupTransferSelector);
     const total = useSelector(transferTotalSelector);
     const urgent = useSelector(urgentTransferSelector);
+
+    const canJoin = useSelector(canOpenRequestSelector);
 
     if (!route) return null;
 
@@ -49,12 +48,7 @@ export const TransferHeader: FC<ITransferHeaderProps> = ({
                     {title}
                 </Typography>
 
-                {collecting && (
-                    <TransferPickup
-                        expanded={expanded}
-                        visible={visible}
-                    />
-                )}
+                {collecting && <TransferPickup expanded={expanded} />}
 
                 {route.status === 'declined' && (
                     <Typography {...PARAGRAPH_TEXT_PROPS}>
@@ -62,7 +56,7 @@ export const TransferHeader: FC<ITransferHeaderProps> = ({
                     </Typography>
                 )}
 
-                {route.price !== null && (
+                {route.price != null && (
                     <Typography {...PARAGRAPH_TEXT_PROPS}>
                         {`${formatPrice(route.price)} с человека туда и обратно. Выберите рейс отдельно для оформления.`}
                     </Typography>
@@ -73,18 +67,21 @@ export const TransferHeader: FC<ITransferHeaderProps> = ({
                 aria-live='polite'
                 className={styles.transferTotal}
             >
-                <Typography {...INLINE_TEXT_PROPS}>{formatPassengerCount(total)}</Typography>
+                <Typography {...INLINE_TEXT_PROPS}>{`${total} из ${route.minPassengers} пассажиров`}</Typography>
             </strong>
 
-            <button
-                aria-controls='transfer-details'
-                aria-expanded={expanded}
-                className={styles.toggle}
-                onClick={onToggle}
-                type='button'
-            >
-                {getTransferToggleLabel(route, expanded)}
-            </button>
+            {(collecting || route.myRequest) && (
+                <button
+                    aria-controls='transfer-details'
+                    aria-expanded={expanded}
+                    className={styles.toggle}
+                    disabled={!canJoin}
+                    onClick={onToggle}
+                    type='button'
+                >
+                    {getTransferToggleLabel(route, expanded)}
+                </button>
+            )}
         </div>
     );
 };

@@ -13,10 +13,20 @@ export const ContactEmailField: FC = () => {
 
             <input
                 {...field}
+                autoComplete='email'
                 placeholder='anna@example.com'
                 type='email'
                 required
             />
+
+            {field['aria-invalid'] && (
+                <Typography
+                    {...INLINE_TEXT_PROPS}
+                    id={`error-${field.name}`}
+                >
+                    Укажите адрес вида name@example.ru
+                </Typography>
+            )}
         </label>
     );
 };

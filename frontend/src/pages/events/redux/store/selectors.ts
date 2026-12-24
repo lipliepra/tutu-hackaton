@@ -1,17 +1,10 @@
 import { createSelector } from '@reduxjs/toolkit';
 
 import { RuntimeStatuses } from '../../../../common/enums/statuses';
-import { type IEventSearchItem } from '../../../../common/types/events';
 import { filterEventsByCategory } from '../../../../common/utils/filterEventsByCategory';
-import {
-    getTripParams,
-    type ITripSelection,
-} from '../../../../modules/dashboard/getTripParams';
-import { DESTINATIONS } from '../../../../modules/dashboard/searchOptions';
-import {
-    type IState,
-    type TTripFormat,
-} from '../../types';
+import { type ITripSelection } from '../../../../modules/dashboard/types';
+import { getSearchParams } from '../../../../modules/dashboard/utils/getSearchParams';
+import { type IState } from '../../types';
 
 export const eventsStatusSelector = (state: IState, status: RuntimeStatuses) => state.events.status === status;
 export const categorySelector = (state: IState) => state.events.category;
@@ -35,48 +28,30 @@ export const eventsCountSelector = (state: IState) => visibleEventsSelector(stat
 export const isShowNothingFoundSelector = (state: IState) => (
     eventsStatusSelector(state, RuntimeStatuses.Ready) && !eventsCountSelector(state));
 
-export const eventsRequestParamsSelector = (state: IState) => {
-    const {
-        destination,
-        query,
-    } = state.dashboard;
+export const suggestionSelector = (state: IState) => state.events.suggestion;
 
-    return {
-        ...getTripParams(state.dashboard),
-        format: formatSelector(state),
-        destination: destination === DESTINATIONS[0]
-            ? undefined
-            : destination,
-        query: query.trim() || undefined,
-    };
-};
-
-const selectedOptions = (format: TTripFormat, event: IEventSearchItem) => {
-    const options = event.route?.options;
-
-    if (format === 'overnight') return options;
-
-    // Если трансфер дороже отеля, сохраняем вечерний вариант из выдачи.
-    // Бронирование откроется только после явного выбора подтверждённого рейса.
-    if (format === 'evening' && options?.service) {
-        return {
-            service: options.service,
-            departure: options.departure,
-        };
-    }
-
-    return undefined;
-};
+export const eventsRequestParamsSelector = (state: IState) => ({
+    ...getSearchParams(state.dashboard),
+    format: formatSelector(state),
+});
 
 export const tripSelectionSelector = createSelector(
     eventByIdSelector,
     submittedSearchSelector,
-    formatSelector,
-    (event, fields, format): ITripSelection | undefined => {
+    (event, fields): ITripSelection | undefined => {
         if (!event || !fields) return undefined;
 
+        const options = event.route?.options;
+
+        // Переход из выдачи не означает, что пользователь выбрал подтверждённый трансфер.
         return {
-            fields, options: selectedOptions(format, event),
+            fields,
+            options: options?.service
+                ? {
+                    service: options.service,
+                    departure: options.departure,
+                }
+                : options,
         };
     },
 );
