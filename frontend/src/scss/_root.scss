@@ -1,0 +1,27 @@
+:root {
+    color-scheme: light;
+
+    --tutu-lilac: #9072ed;
+    --tutu-violet: #6c27e5;
+    --tutu-violet-hover: #5819cc;
+    --tutu-lime: #cafd49;
+    --tutu-ink: #25293b;
+    --tutu-muted: #626579;
+    --tutu-tint: #f0ebff;
+    --tutu-field: #f4f3f8;
+    --tutu-line: #e7e5ef;
+    --tutu-panel-shadow: 0 4px 12px rgb(52 32 91 / 5%), 0 14px 40px rgb(52 32 91 / 8%);
+    --tutu-content-width: 1336px;
+    --tutu-gutter: clamp(16px, 3.5vw, 48px);
+    --tutu-header-height: 52px;
+
+    // Кнопка возврата на главную со страницы 404.
+    --tutu-brand: var(--tutu-violet);
+    --tutu-brand-dark: var(--tutu-violet-hover);
+    --tutu-color-base-white: #fff;
+    --tutu-border-radius-primary: 12px;
+
+    @media (max-width: 767px) {
+        --tutu-header-height: 58px;
+    }
+}

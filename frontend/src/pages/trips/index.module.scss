@@ -1,0 +1,80 @@
+.page {
+    padding-top: 40px;
+    color: var(--tutu-ink);
+
+    h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.15; letter-spacing: -.04em; }
+    h2 { font-size: clamp(22px, 3vw, 28px); letter-spacing: -.035em; }
+    > p, > [role='alert'], section > p { margin-top: 10px; line-height: 1.4; color: var(--tutu-muted); }
+    > a { display: inline-block; margin-top: 12px; color: var(--tutu-violet); font-weight: 650; }
+    section { margin-top: 32px; }
+    ul { display: grid; gap: 16px; list-style: none; margin-top: 16px; }
+}
+
+.transfer {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 16px 24px;
+    align-items: center;
+    padding: 22px 26px;
+    border-radius: 24px;
+    background: var(--tutu-tint);
+    color: inherit;
+    text-decoration: none;
+    line-height: 1.4;
+
+    &:hover, &:focus-visible { box-shadow: inset 0 0 0 2px var(--tutu-lilac); }
+    p { color: var(--tutu-muted); font-size: 15px; }
+}
+
+.icon {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 52px;
+    height: 52px;
+    background: white;
+    color: var(--tutu-violet);
+    svg { width: 28px; }
+}
+
+.details {
+    display: grid;
+    gap: 4px;
+    h3 { font-size: 21px; line-height: 1.2; letter-spacing: -.03em; }
+    strong { font-weight: 600; }
+}
+
+.status {
+    display: grid;
+    justify-items: start;
+    max-width: 290px;
+    gap: 6px;
+
+    span {
+        padding: 6px 12px;
+        border-radius: 18px;
+        background: white;
+        font-size: 14px;
+        font-weight: 650;
+    }
+
+    &[data-status='confirmed'] > span { background: var(--tutu-lime); }
+    &[data-status='declined'] > span { background: #fff3dc; color: #764211; }
+}
+
+.action {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 650;
+    color: var(--tutu-violet);
+    svg { width: 18px; fill: currentColor; }
+}
+
+@media (max-width: 899px) {
+    .transfer { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: 18px; gap: 12px; }
+    .icon { width: 40px; height: 40px; }
+    .icon svg { width: 23px; }
+    .details h3 { font-size: 18px; }
+    .status, .action { grid-column: 2; }
+}

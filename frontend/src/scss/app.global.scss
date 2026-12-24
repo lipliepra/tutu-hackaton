@@ -1,0 +1,54 @@
+@use 'normalize';
+@use 'root';
+@use 'layout';
+@use 'mixins/typography';
+@use 'mixins/utils';
+
+html {
+    scroll-behavior: smooth;
+    height: 100%;
+}
+
+body {
+    @include typography.text(typography.$fs-primary);
+    background-color: var(--tutu-field);
+    height: 100%;
+    overflow-x: hidden;
+    min-width: 320px;
+    cursor: default;
+    -webkit-font-smoothing: antialiased;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+#root {
+    min-height: 100vh;
+    background: white;
+}
+
+:focus-visible {
+    outline: 3px solid var(--tutu-violet);
+    outline-offset: 3px;
+}
+
+.scroll-hidden {
+    overflow-y: hidden;
+    touch-action: none;
+}
+
+h1 { @include typography.text('h1'); }
+h2 { @include typography.text('h2'); }
+h3 { @include typography.text('h3'); }
+
+@include utils.mediaMobile {
+    h1 { @include typography.text('h2'); }
+    h2 { @include typography.text('h3'); }
+    h3 { @include typography.text('h4'); }
+}
+
+a {
+    @include typography.text('link');
+    text-decoration: none;
+}

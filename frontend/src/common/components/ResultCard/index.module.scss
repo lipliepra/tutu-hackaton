@@ -1,0 +1,119 @@
+.card {
+    position: relative;
+    display: grid;
+    grid-template-columns: clamp(190px, 19vw, 268px) 1fr minmax(240px, 24%);
+    align-items: center;
+    gap: clamp(16px, 2.2vw, 32px);
+    padding: 8px;
+    border-radius: 30px;
+    border: 1px solid var(--tutu-line);
+    box-shadow: 0 4px 14px rgb(52 32 91 / 5%);
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.link {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 30px;
+    }
+
+    &:hover { color: var(--tutu-violet); }
+    &:focus-visible { outline: none; }
+    &:focus-visible::after { outline: 3px solid var(--tutu-violet); }
+}
+
+.info {
+    padding-block: 10px;
+
+    h3 {
+        margin-block: 10px 4px;
+        font-size: clamp(21px, 2vw, 27px);
+        letter-spacing: -.035em;
+        line-height: 1.2;
+    }
+}
+
+.details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    font-weight: 600;
+    font-size: 15px;
+
+    > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 13px;
+        border-radius: 18px;
+        padding: 5px 10px;
+    }
+
+    svg { width: 16px; height: 16px; }
+}
+
+.festivals { background: #d3f6eb; color: #116653; }
+.concerts { background: #e7deff; color: #6626d7; }
+.sports { background: #dceaff; color: #1a65cd; }
+.theatre { background: #ffe1e7; color: #ae2951; }
+
+.return, .cost {
+    font-size: 14px;
+    color: var(--tutu-muted);
+}
+
+.return { margin-top: 5px; }
+
+.cost {
+    display: grid;
+    align-content: center;
+    gap: 4px;
+    border-left: 1px solid var(--tutu-line);
+    padding: 10px 4px 10px clamp(18px, 2.4vw, 36px);
+}
+
+.total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+
+    strong {
+        color: var(--tutu-ink);
+        font-size: clamp(24px, 2vw, 28px);
+        line-height: 1.2;
+        letter-spacing: -.04em;
+    }
+}
+
+@media (max-width: 899px) {
+    .card { grid-template-columns: 170px 1fr 202px; }
+    .cost { padding-left: 14px; }
+    .total { gap: 3px 6px; }
+}
+
+@media (max-width: 719px) {
+    .card {
+        grid-template-columns: 1fr;
+        gap: 0;
+        padding: 5px;
+    }
+
+    .info { padding: 14px 12px; }
+    .details { font-size: 14px; gap: 6px 10px; }
+
+    .cost {
+        border: 0;
+        border-top: 1px solid var(--tutu-line);
+        margin: 0 12px;
+        padding: 14px 0;
+    }
+}

@@ -1,0 +1,26 @@
+{
+    "compilerOptions": {
+        "noEmit": true,
+        "target": "es2020",
+        "module": "esnext",
+        "jsx": "react-jsx",
+        "strict": true,
+        "skipLibCheck": true,
+        "noImplicitReturns": true,
+        "esModuleInterop": true,
+        "moduleResolution": "bundler",
+        "types": [
+            "node",
+            "react",
+            "react-dom",
+            "vite/types/importMeta.d.ts",
+            "vitest/globals"
+        ]
+    },
+    "references": [
+        {
+            "path": "./tsconfig.node.json"
+        }
+    ],
+    "include": ["src"]
+}

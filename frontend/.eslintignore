@@ -1,0 +1,9 @@
+/build/
+/vite/
+/*.config.ts
+
+# Vite передаёт в ESLint и изменённые стили, и ресурсы.
+*.scss
+*.svg
+*.jpg
+*.woff2

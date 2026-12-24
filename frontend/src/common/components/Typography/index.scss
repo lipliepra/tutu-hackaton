@@ -1,0 +1,7 @@
+@use '../../../scss/mixins/typography';
+
+@each $fs in h1, h2, primary {
+    .tutu-text-#{$fs} {
+        @include typography.text($fs);
+    }
+}

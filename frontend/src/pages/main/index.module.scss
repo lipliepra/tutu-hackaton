@@ -1,0 +1,381 @@
+// Главная страница
+.hero {
+    position: relative;
+    padding-top: 32px;
+    color: #f5f5f9;
+    background-color: var(--tutu-lilac);
+    box-shadow: 0 0 0 100vmax var(--tutu-lilac);
+    clip-path: inset(0 -100vmax);
+
+    &::before {
+        position: absolute;
+        content: '';
+        pointer-events: none;
+        z-index: 1;
+        width: 22%;
+        height: 132px;
+        top: 76px;
+        right: 1%;
+        background: url('../../common/assets/icons/newYear.svg') right center / contain no-repeat;
+    }
+}
+
+@media (max-width: 767px) {
+    .hero {
+        padding-top: 12px;
+        &::before { display: none; }
+    }
+}
+
+// TravelIntro
+.intro {
+    margin-bottom: 26px;
+
+    @media (max-width: 899px) { margin-bottom: 16px; }
+}
+
+.promo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    margin-bottom: 32px;
+    background: #7d71ff url('../../common/assets/icons/airfare.svg') center / auto 100% no-repeat;
+    border-radius: 8px;
+    color: white;
+    font-size: 21px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -.01em;
+}
+
+.intro h1 {
+    color: inherit;
+    font-size: 38px;
+    line-height: 46px;
+    font-weight: 700;
+    letter-spacing: -.024em;
+    margin-bottom: 8px;
+}
+
+.facts {
+    display: flex;
+    gap: 4px;
+    font-size: clamp(13px, 1.18vw, 15px);
+    letter-spacing: -.035em;
+    font-weight: 680;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 0 10px 0 8px;
+        height: 32px;
+        border-radius: 10px;
+        background: rgb(255 255 255 / 16%);
+        white-space: nowrap;
+    }
+
+    svg {
+        width: 18px;
+        fill: currentColor;
+    }
+
+    .stars { width: 80px; }
+}
+
+@media (max-width: 999px) {
+    .facts span:nth-child(2) { display: none; }
+}
+
+@media (max-width: 767px) {
+    .promo {
+        margin-bottom: 20px;
+        background-size: min(105%, 450px) auto;
+        font-size: clamp(13px, 4vw, 21px);
+    }
+
+    .intro h1 {
+        font-size: clamp(24px, 6.6vw, 32px);
+        line-height: 1.15;
+    }
+
+    .facts {
+        font-size: 12px;
+        span { height: 27px; }
+        .stars { width: 54px; }
+    }
+}
+
+@media (max-width: 489px) {
+    .facts span:first-child { display: none; }
+}
+
+// FeaturedEvents
+.section {
+    --corner: 32px;
+    position: relative;
+    padding-top: calc(var(--corner) + 8px);
+    color: #181c2f;
+    letter-spacing: -.025em;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: -1px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100vw;
+        height: var(--corner);
+        background:
+            radial-gradient(circle at right bottom, transparent calc(var(--corner) - .5px), var(--tutu-lilac) var(--corner)) left,
+            radial-gradient(circle at left bottom, transparent calc(var(--corner) - .5px), var(--tutu-lilac) var(--corner)) right;
+        background-size: var(--corner) 100%;
+        background-repeat: no-repeat;
+    }
+}
+
+.heading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 12px 20px;
+
+    h2 {
+        font-size: 36px;
+        line-height: 44px;
+        font-weight: 750;
+        letter-spacing: -.04em;
+    }
+
+    p { font-size: 17px; line-height: 24px; }
+}
+
+.allEvents {
+    grid-area: 1 / 2 / 3;
+    border-radius: 9px;
+    margin-bottom: 6px;
+    text-decoration: none;
+    fill: currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    gap: 6px;
+    padding-inline: 16px;
+    background: var(--tutu-field);
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: inherit;
+    white-space: nowrap;
+
+    svg { width: 20px; height: 20px; }
+    &:hover { background: #eae8f3; }
+}
+
+// EventCarousel
+.carousel { position: relative; }
+
+.track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 48px) / 4);
+    gap: 16px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+    li { scroll-snap-align: start; }
+
+    @media (prefers-reduced-motion: no-preference) {
+        scroll-behavior: smooth;
+    }
+
+    @media (max-width: 1160px) {
+        grid-auto-columns: calc((100% - 32px) / 3);
+    }
+
+    @media (max-width: 899px) {
+        grid-auto-columns: calc((100% - 16px) / 2);
+    }
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: 4px 4px 15px;
+    text-align: left;
+    text-decoration: none;
+    color: inherit;
+    background: var(--tutu-field);
+    border: none;
+    border-radius: 28px;
+    letter-spacing: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline-offset: -3px;
+    }
+
+    &:hover .title {
+        color: var(--tutu-violet);
+    }
+}
+
+.price,
+.title,
+.details {
+    margin-inline: 12px;
+}
+
+.ticket {
+    display: block;
+    margin: 12px 12px 0;
+    font-size: 14px;
+    color: var(--tutu-muted);
+}
+
+.price {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+    white-space: nowrap;
+    font-size: 13px;
+    line-height: 20px;
+
+    strong {
+        font-weight: 750;
+        font-size: 23px;
+        line-height: 30px;
+        letter-spacing: -.04em;
+    }
+
+    s { color: #555b78; }
+}
+
+.discount {
+    color: white;
+    background: #e93127;
+    border-radius: 5px;
+    padding-inline: 7px;
+    font-weight: 650;
+    transform: skewX(-10deg);
+}
+
+.title {
+    margin-block: 6px 21px;
+    line-height: 23px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.details {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    min-height: 44px;
+
+    > span:first-child {
+        display: grid;
+        flex: 0 0 44px;
+        height: 44px;
+        place-items: center;
+        border-radius: 12px;
+    }
+
+    svg { width: 23px; height: 23px; }
+}
+
+.festivals { background: #d3f6eb; color: #116653; }
+.concerts { background: #e7deff; color: #6626d7; }
+.sports { background: #dceaff; color: #1a65cd; }
+.theatre { background: #ffe1e7; color: #c53860; }
+
+.place {
+    display: block;
+    font-size: 14px;
+    font-weight: 400;
+    color: #555b78;
+}
+
+.previous, .next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 4px 16px #2c284520;
+    fill: var(--tutu-ink);
+    cursor: pointer;
+
+    svg { width: 21px; height: 21px; }
+    &:disabled { display: none; }
+    &:hover { fill: var(--tutu-violet); }
+}
+
+.previous { left: -20px; }
+.next { right: -20px; }
+
+@media (max-width: 767px) {
+    .section { --corner: 20px; }
+
+    .heading {
+        gap: 8px;
+        align-items: center;
+
+        h2 { font-size: clamp(22px, 5.9vw, 30px); line-height: 1.2; }
+        p {
+            grid-column: 1 / -1;
+            font-size: 15px;
+            line-height: 20px;
+            text-wrap: balance;
+        }
+    }
+
+    .allEvents {
+        grid-area: 1 / 2;
+        padding: 0 6px 0 10px;
+        font-size: 13px;
+        height: 34px;
+        margin: 0;
+        gap: 0;
+    }
+
+    .previous { left: -10px; }
+    .next { right: -10px; }
+}
+
+@media (max-width: 619px) {
+    .track {
+        grid-auto-columns: min(88%, 330px);
+        margin-inline: calc(-1 * var(--tutu-gutter));
+        padding-inline: var(--tutu-gutter);
+        scroll-padding-inline: var(--tutu-gutter);
+        gap: 12px;
+    }
+
+    .previous, .next { display: none; }
+}
+
+@media (max-width: 359px) {
+    .heading h2 { font-size: 20px; }
+    .price strong { font-size: 21px; }
+}

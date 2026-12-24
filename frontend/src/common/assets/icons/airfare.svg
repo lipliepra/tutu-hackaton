@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 450 32">
+  <defs>
+    <linearGradient id="body" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".5" stop-color="#f2f1ff"/><stop offset=".84" stop-color="#b2b1d0"/><stop offset="1" stop-color="#5a5785"/>
+    </linearGradient>
+    <linearGradient id="orange" x2=".3" y2="1">
+      <stop stop-color="#ffac46"/><stop offset=".25" stop-color="#f53b04"/><stop offset=".65" stop-color="#fb5707"/><stop offset="1" stop-color="#ffbe57"/>
+    </linearGradient>
+    <linearGradient id="ticket" x2="1" y2=".2">
+      <stop stop-color="#f05a0a"/><stop offset=".55" stop-color="#ffb400"/><stop offset=".7" stop-color="#ffdf53"/><stop offset="1" stop-color="#ff810a"/>
+    </linearGradient>
+    <radialGradient id="cloud"><stop stop-color="white"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <g id="jet"><rect x="-7" y="-4" width="9" height="8" rx="3" fill="url(#orange)"/><circle cx="2" r="4" fill="url(#body)"/><circle cx="2.5" r="3" fill="#53415b"/><circle cx="3" r="1" fill="#d3d5eb"/></g>
+  </defs>
+  <ellipse cx="22" cy="32" rx="23" ry="12" fill="url(#cloud)"/><circle cx="40" cy="35" r="19" fill="url(#cloud)"/>
+  <g transform="rotate(-28 41 18)">
+    <path d="M37 18 65 29Q68 32 64 32L32 27" fill="url(#orange)"/>
+    <use xlink:href="#jet" x="56" y="33"/>
+    <path d="M16 16 22 14 44 12C63 10 69 14 69 21Q69 28 47 28L13 24Z" fill="url(#body)"/>
+    <path d="M58 14q8 0 9 5l-4-1-2-2-1 1-3-1Z" fill="#333147"/>
+    <path d="M33 18h19" stroke="#424157" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 4"/>
+    <path d="M21 19 18 7q1-3 3-2l8 13z" fill="url(#orange)"/>
+    <path d="M17 25 8 19q-1-2 2-2l14 5Z" fill="url(#orange)"/>
+    <path d="M43 22 17-3q-3-1-6 2L29 21Z" fill="url(#orange)"/>
+    <use xlink:href="#jet" x="32" y="23"/>
+  </g>
+  <g transform="rotate(-12 424 16)">
+    <rect x="399" y="2" width="45" height="27" rx="4" fill="url(#body)"/>
+    <path d="M399 6h45v19h-45z" fill="url(#ticket)"/>
+    <path fill="white" d="m407 18 4-1 2-1-5-6 2-.4 8 4 5-1q4 0 1 2l-14 5zm9 1 4-1-3 5h-2Z"/>
+  </g>
+  <path d="M397 35q-12-5-11-15l3-6 1 4q1-9 10-12-1 7 3 12l2-4q12 19-8 21Z" fill="url(#orange)" stroke="#ffcd5a" stroke-width="1.5"/>
+  <text x="390" y="31" font-family="Arial,sans-serif" font-weight="bold" font-size="15" fill="white">%</text>
+</svg>

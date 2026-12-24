@@ -1,0 +1,10 @@
+.loader {
+    display: grid;
+    flex-grow: 1;
+    place-items: center;
+    color: var(--tutu-muted);
+}
+
+:global(#root) > .loader {
+    min-height: 100dvh;
+}

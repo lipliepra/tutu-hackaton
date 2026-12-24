@@ -1,0 +1,26 @@
+@use '../../scss/mixins/typography';
+
+.homeButton {
+    @include typography.text(typography.$fs-primary, var(--tutu-color-base-white));
+    min-width: max-content;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: var(--tutu-border-radius-primary);
+    background-color: var(--tutu-brand);
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition: background-color 0.3s;
+    margin-top: 16px;
+
+    &:hover,
+    &:active {
+        background-color: var(--tutu-brand-dark);
+    }
+
+    &:active,
+    &:focus-visible {
+        outline: 1px solid var(--tutu-color-base-white);
+        outline-offset: -2px;
+    }
+}

@@ -1,0 +1,48 @@
+@use './mixins/utils';
+
+@mixin content-width {
+    width: min(var(--tutu-content-width), 100% - 2 * var(--tutu-gutter));
+    margin-inline: auto;
+}
+
+.layout {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+}
+
+.container {
+    @include content-width;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    flex: 1 1 auto;
+    padding-block: 36px;
+}
+
+#container {
+    padding: 0 0 64px;
+
+    @include utils.mediaMobile {
+        padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+}
+
+.header {
+    flex-shrink: 0;
+    height: var(--tutu-header-height);
+    background-color: var(--tutu-lilac);
+}
+
+.header__container {
+    @include content-width;
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+// Выравнивание содержимого страницы 404.
+.aic { align-items: center; }
+.jcc { justify-content: center; }

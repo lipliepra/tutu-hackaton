@@ -1,0 +1,244 @@
+.dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    padding-block: 0 42px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    background-color: var(--tutu-lilac);
+    box-shadow: 0 0 0 100vmax var(--tutu-lilac);
+    clip-path: inset(-1px -100vmax 0);
+
+    @media (max-width: 767px) {
+        padding-bottom: 24px;
+    }
+}
+
+// ServiceTabs
+.scroller {
+    max-width: 1080px;
+}
+
+.services {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+}
+
+.tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 7px;
+    gap: 5px;
+    border: 0;
+    color: white;
+    background: transparent;
+    font-size: clamp(13px, 1.3vw, 15px);
+    font-weight: 650;
+    line-height: 22px;
+    white-space: nowrap;
+    -webkit-text-fill-color: currentColor;
+    opacity: 1;
+    cursor: default;
+    border-radius: 12px;
+
+    &:focus-visible { outline-color: white; }
+}
+
+.icon {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+
+    svg { width: 32px; }
+
+    [aria-selected='true'] & { background: #682be0; }
+}
+
+.badge {
+    position: absolute;
+    top: 3px;
+    padding: 0 7px;
+    border-radius: 6px;
+    background: var(--tutu-lime);
+    color: #272139;
+    font: 700 11px/17px Arial, sans-serif;
+    transform: skewX(-10deg);
+}
+
+@media (max-width: 899px) {
+    .scroller {
+        margin-inline: calc(-1 * var(--tutu-gutter));
+        width: auto;
+        overflow-x: auto;
+        scrollbar-width: none;
+        // На узком экране сразу видны «События» и соседние вкладки.
+        direction: rtl;
+    }
+
+    .services {
+        direction: ltr;
+        padding-inline: var(--tutu-gutter);
+        grid-auto-columns: minmax(86px, 1fr);
+        min-width: max-content;
+    }
+
+    .tab {
+        padding-top: 3px;
+        line-height: 18px;
+    }
+
+    .icon {
+        width: 48px;
+        height: 48px;
+        svg { width: 26px; }
+    }
+
+    .badge {
+        top: 0;
+        font-size: 10px;
+        padding-inline: 5px;
+        line-height: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .services {
+        padding-inline: 0;
+        grid-auto-columns: 25vw;
+    }
+
+    .tab { font-size: clamp(11px, 3.5vw, 13px); }
+}
+
+// EventSearch
+.search {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    overflow: hidden;
+    border-radius: 13px;
+    background: var(--tutu-lilac);
+}
+
+.field {
+    min-width: 0;
+    padding: 8px 12px;
+    background: white;
+    color: #53617c;
+    font-size: 12px;
+    line-height: 1.3;
+
+    select,
+    input {
+        display: block;
+        width: 100%;
+        height: 25px;
+        border: 0;
+        background: white;
+        color: var(--tutu-ink);
+        font-size: 16px;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        outline: none;
+    }
+
+    select { cursor: pointer; }
+    input::placeholder { color: #757575; opacity: 1; }
+
+    &:focus-within { box-shadow: inset 0 0 0 2px #36156f; }
+}
+
+.plan { grid-column: span 2; }
+
+.submit, .plan {
+    padding: 12px;
+    border: 0;
+    border-radius: 0;
+    background: #6429df;
+    color: white;
+    font-size: 16px;
+    font-weight: 650;
+    cursor: pointer;
+
+    &:hover { background: var(--tutu-violet-hover); }
+    &:focus-visible { outline: 2px solid white; outline-offset: -5px; }
+}
+
+@media (min-width: 1040px) {
+    .fields.compact {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+
+        .submit { padding-inline: 8px; }
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1039px) {
+    .compact {
+        .field:last-of-type, .submit { grid-column: span 2; }
+    }
+}
+
+@media (max-width: 767px) {
+    .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .field { padding-inline: 8px; }
+
+    .submit, .plan { padding-inline: 6px; }
+}
+
+@media (max-width: 389px) {
+    .field {
+        font-size: 11px;
+
+        select { font-size: 14px; }
+    }
+
+    .submit, .plan { font-size: 14px; }
+}
+
+// TicketSwitch
+.ticketSwitch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+
+    input {
+        flex: none;
+        appearance: none;
+        border: 0;
+        width: 40px;
+        height: 24px;
+        border-radius: 12px;
+        background: #858aa0;
+        padding: 3px;
+        cursor: pointer;
+
+        &::before {
+            content: '';
+            display: block;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        &:checked { background: var(--tutu-violet); }
+        &:checked::before { transform: translateX(16px); }
+    }
+}
+
+.search .ticketSwitch {
+    margin-top: 16px;
+    input { box-shadow: 0 0 0 1px white; }
+}
