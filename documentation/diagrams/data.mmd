@@ -1,0 +1,10 @@
+erDiagram
+  EVENTS ||--o| VENUE_TRANSFERS : event_id
+  EVENTS ||--o{ TRANSFER_STOPS : event_id
+  EVENTS ||--o{ CARRIER_SERVICES : event_date
+  EVENTS ||--o{ TRANSFER_REQUESTS : event_date
+  EVENTS ||--o{ BOOKINGS : snapshot
+  CITY_ROUTES ||--o{ FARES : destination
+  CITY_ROUTES ||--o{ EVENTS : city
+  CITY_ROUTES ||--o| NEVYANSK_BUS_DURATIONS : destination
+  AIRPORT_CONNECTIONS ||--o{ FARES : origin

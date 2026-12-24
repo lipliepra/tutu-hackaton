@@ -1,0 +1,23 @@
+sequenceDiagram
+  actor V as Зритель
+  participant U as Карточка
+  participant S as API
+  participant DB as База
+  actor O as Оператор
+  V->>U: Остановка и пассажиры
+  U->>S: PUT transfer-request
+  S->>DB: Проверить сбор, записать заявку
+  S-->>U: myRequest и счётчики
+  opt Отзыв
+    U->>S: DELETE transfer-request
+    S->>DB: Удалить заявку сессии
+    S-->>U: myRequest = null
+  end
+  O->>DB: Команда смены статуса рейса
+  U->>S: GET при повторном открытии
+  alt Подтверждение
+    S-->>U: Рейс и цена
+    V->>U: Выбрать рейс и оформить отдельно
+  else Отказ
+    S-->>U: declined и доступные альтернативы
+  end

@@ -1,0 +1,7 @@
+flowchart TD
+  A["Браузер • React Router, Redux, Axios"] -->|/api| N["Vite или Nginx"]
+  N --> H["REST • Symfony"]
+  H --> U["Сценарии приложения"]
+  OP["Консоль"] --> U
+  U --> D["Расчёты"]
+  U --> P["Порты → Doctrine → MySQL"]

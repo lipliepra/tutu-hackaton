@@ -1,0 +1,25 @@
+sequenceDiagram
+  actor V as Зритель
+  participant U as Интерфейс
+  participant S as API
+  participant C as Калькулятор
+  participant DB as База
+  V->>U: Задаёт даты и бюджет
+  U->>S: GET /api/events
+  S->>C: calculateForSearch
+  S-->>U: result.list
+  V->>U: Выбирает событие и отель
+  U->>S: GET /api/events/{eventId}
+  S->>C: calculateForCard
+  S-->>U: plan, choices, issue
+  V->>U: Подтверждает вариант
+  U->>S: POST /api/trips
+  S->>C: calculateForBooking
+  alt Вариант доступен
+    S->>DB: Сохранить снимок и сессию
+    S-->>U: bookingId
+    U->>S: GET карточки с bookingId
+    S-->>U: Снимок для документов
+  else Условия изменились
+    S-->>U: 400, причина
+  end
