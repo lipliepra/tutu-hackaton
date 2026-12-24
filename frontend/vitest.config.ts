@@ -17,6 +17,18 @@ export default mergeConfig(
             environment: 'jsdom',
             setupFiles: ['./src/common/tests/setupTests.ts'],
             include: ['src/**/*.{spec,test}.{ts,tsx}'],
+            coverage: {
+                provider: 'v8',
+                include: ['src/**/*.{ts,tsx}'],
+                exclude: ['**/*.d.ts', '**/__tests__/**', '**/*.{spec,test}.{ts,tsx}', 'src/common/tests/**'],
+                reporter: ['text-summary', 'html', 'json'],
+                thresholds: {
+                    statements: 100,
+                    branches: 100,
+                    functions: 100,
+                    lines: 100,
+                },
+            },
         },
     }),
 );
